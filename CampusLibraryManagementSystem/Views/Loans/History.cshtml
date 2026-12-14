@@ -1,0 +1,62 @@
+﻿@model IEnumerable<CampusLibraryManagementSystem.Models.Loan>
+
+@{
+    ViewData["Title"] = "Borrowing History";
+}
+
+<h1>Borrowing History</h1>
+
+<p>View previous and current library borrowing records.</p>
+
+<a asp-action="Index" class="btn btn-secondary mb-3">
+    Back to Loan Management
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Book Title</th>
+            <th>Member Name</th>
+            <th>Student ID</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var loan in Model)
+        {
+            <tr>
+                <td>@loan.Book?.Title</td>
+                <td>@loan.Member?.FullName</td>
+                <td>@loan.Member?.StudentId</td>
+                <td>@loan.IssueDate.ToString("dd/MM/yyyy")</td>
+                <td>@loan.DueDate.ToString("dd/MM/yyyy")</td>
+                <td>
+                    @(loan.ReturnDate?.ToString("dd/MM/yyyy") ?? "-")
+                </td>
+                <td>
+                    @if (loan.ReturnDate != null)
+                    {
+                        <span class="badge bg-success">Returned</span>
+                    }
+                    else if (loan.DueDate.Date < DateTime.Today)
+                    {
+                        <span class="badge bg-danger">Overdue</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-primary">Borrowed</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p>No borrowing records found.</p>
+}

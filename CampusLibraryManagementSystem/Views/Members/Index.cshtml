@@ -1,0 +1,98 @@
+@model IEnumerable<CampusLibraryManagementSystem.Models.Member>
+
+@{
+    ViewData["Title"] = "Member Management";
+}
+
+<h2>Member Management</h2>
+
+<p>Register and manage campus library members.</p>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Register New Member
+    </a>
+</p>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="input-group">
+        <input type="text"
+               name="searchString"
+               value="@ViewBag.SearchString"
+               class="form-control"
+               placeholder="Search by name, student ID or email" />
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Clear
+        </a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Full Name</th>
+                <th>Student ID</th>
+                <th>Email</th>
+                <th>Phone Number</th>
+                <th>Department</th>
+                <th>Registration Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8" class="text-center">
+                        No members found.
+                    </td>
+                </tr>
+            }
+
+            @foreach (var member in Model)
+            {
+                <tr>
+                    <td>@member.FullName</td>
+                    <td>@member.StudentId</td>
+                    <td>@member.Email</td>
+                    <td>@member.PhoneNumber</td>
+                    <td>@member.Department</td>
+                    <td>
+                        @member.RegistrationDate.ToString("dd/MM/yyyy")
+                    </td>
+                    <td>
+                        @if (member.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@member.Id"
+                           class="btn btn-warning btn-sm">Edit</a>
+
+                        <a asp-action="Details"
+                           asp-route-id="@member.Id"
+                           class="btn btn-info btn-sm">Details</a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@member.Id"
+                           class="btn btn-danger btn-sm">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,139 @@
+﻿@model IEnumerable<CampusLibraryManagementSystem.Models.Loan>
+
+@{
+    ViewData["Title"] = "Loan Management";
+    bool overdueOnly = ViewBag.OverdueOnly == true;
+}
+
+<h2>Loan Management</h2>
+
+<p>View and manage books currently borrowed by library members.</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="mb-3">
+    <a asp-action="Issue" class="btn btn-primary">
+        Issue Book
+    </a>
+
+    <a asp-action="History" class="btn btn-secondary">
+        Borrowing History
+    </a>
+
+    <a asp-action="Index"
+       asp-route-overdueOnly="true"
+       class="btn btn-danger">
+        Overdue Books
+    </a>
+
+    <a asp-action="Index"
+       asp-route-overdueOnly="false"
+       class="btn btn-outline-secondary">
+        All Active Loans
+    </a>
+</div>
+
+@if (overdueOnly)
+{
+    <div class="alert alert-warning">
+        Showing overdue books only.
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Book Title</th>
+                <th>Member Name</th>
+                <th>Student ID</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Days Overdue</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var loan in Model)
+            {
+                var daysOverdue = Math.Max(
+                    0, (DateTime.Today - loan.DueDate.Date).Days);
+
+                <tr>
+                    <td>@loan.Book.Title</td>
+                    <td>@loan.Member.FullName</td>
+                    <td>@loan.Member.StudentId</td>
+                    <td>@loan.IssueDate.ToString("dd/MM/yyyy")</td>
+                    <td>@loan.DueDate.ToString("dd/MM/yyyy")</td>
+
+                    <td>
+                        @if (daysOverdue > 0)
+                        {
+                            <span class="badge bg-danger">
+                                Overdue
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">
+                                Borrowed
+                            </span>
+                        }
+                    </td>
+
+                    <td>
+                        @if (daysOverdue > 0)
+                        {
+                            <span class="text-danger fw-bold">
+                                @daysOverdue
+                            </span>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </td>
+
+                    <td>
+                        <form asp-action="ReturnBook"
+                              asp-route-id="@loan.Id"
+                              method="post"
+                              onsubmit="return confirm('Are you sure you want to return this book?');">
+
+                            <button type="submit"
+                                    class="btn btn-success btn-sm">
+                                Return Book
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+            }
+
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8" class="text-center">
+                        @(overdueOnly
+                            ? "No overdue books found."
+                            : "No active loans found.")
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
